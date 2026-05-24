@@ -1,0 +1,59 @@
+# spacecraft.yaml
+#
+# A spacecraft in low Earth orbit with a star tracker mounted on its +Z panel.
+#
+#   eci → spacecraft → star_tracker
+#
+# The spacecraft attitude is given as a passive quaternion in xyzw order
+# (the convention used by ROS / SPICE / many GNC frameworks).
+#
+# The star tracker calibration is supplied in the form most common in optical
+# metrology: an active DCM oriented child→parent, meaning the matrix rotates
+# vectors from the tracker frame into the spacecraft body frame.
+# The translation is the lever-arm expressed in the tracker's own frame,
+# pointing back toward the body — child_to_parent direction, child frame.
+#
+# Showcases:
+#   - Passive quaternion in xyzw order (ROS / JPL convention)
+#   - Active DCM with child_to_parent rotation direction
+#   - child-frame, child_to_parent translation (lever-arm calibration style)
+#   - Output as active angle_axis (common in attitude control interfaces)
+
+transforms:
+  - transform:
+      name: spacecraft
+      parent: eci
+      rotation:
+        type: quaternion
+        order: xyzw                        # ROS / JPL layout: [x, y, z, w]
+        convention: passive
+        components: [0.0, 0.5, 0.0, 0.86602540]   # 60° about Y: [0, sin30°, 0, cos30°]
+      translation:
+        frame: parent
+        direction: parent_to_child
+        vector: [6778000.0, 0.0, 0.0]     # 400 km orbit altitude (m)
+
+  - transform:
+      name: star_tracker
+      parent: spacecraft
+      rotation:
+        type: dcm
+        convention: active                 # matrix rotates vectors, not frames
+        direction: child_to_parent         # expressed as tracker→body
+        matrix:
+          - [ 0.0,  1.0,  0.0]
+          - [-1.0,  0.0,  0.0]
+          - [ 0.0,  0.0,  1.0]
+      translation:
+        frame: child                       # lever-arm in tracker frame
+        direction: child_to_parent         # points from tracker back to body
+        vector: [0.0, 0.0, 0.4]           # tracker is 0.4 m along its own Z
+
+output:
+  parent: eci
+  child: star_tracker
+  rotation:
+    type: angle_axis
+    convention: active
+  translation:
+    frame: parent

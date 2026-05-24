@@ -1,0 +1,36 @@
+---
+BasedOnStyle: LLVM
+Standard: c++20
+
+IndentWidth: 4
+ColumnLimit: 100
+
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# Brace style
+BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Empty
+
+# Include sorting
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  # Project headers first
+  - Regex:    '^"transforms/'
+    Priority: 1
+  # Third-party (Eigen, yaml-cpp)
+  - Regex:    '^<(Eigen|yaml-cpp)/'
+    Priority: 2
+  # Standard library last
+  - Regex:    '^<'
+    Priority: 3
+
+# Trailing commas in function parameters (C++20)
+InsertTrailingCommas: None
+
+SpaceBeforeCpp11BracedList: false
+Cpp11BracedListStyle: true

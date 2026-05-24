@@ -1,0 +1,50 @@
+# drone_camera.yaml
+#
+# A drone flying at (100, 50, 30) m with heading 45°, pitch -10°, roll 5°.
+# A nadir camera is mounted 0.1 m ahead and 0.05 m below the body centre,
+# rotated 90° about the body X-axis so it points straight down.
+#
+# Showcases:
+#   - ZYX Euler in degrees for vehicle attitude (aerospace yaw-pitch-roll)
+#   - angle_axis for the camera mount rotation
+#   - Output as passive quaternion in xyzw order (ROS / JPL convention)
+
+transforms:
+  - transform:
+      name: body
+      parent: world
+      rotation:
+        type: euler
+        order: ZYX
+        frame: intrinsic
+        unit: degrees
+        convention: passive
+        angles: [45.0, -10.0, 5.0]     # yaw=45°, pitch=-10°, roll=5°
+      translation:
+        frame: parent
+        direction: parent_to_child
+        vector: [100.0, 50.0, 30.0]    # drone position in world (m)
+
+  - transform:
+      name: camera
+      parent: body
+      rotation:
+        type: angle_axis
+        axis: [1.0, 0.0, 0.0]          # rotate about body X-axis
+        angle: 90.0
+        unit: degrees
+        convention: passive
+      translation:
+        frame: parent                   # offset expressed in body frame
+        direction: parent_to_child
+        vector: [0.1, 0.0, 0.05]       # 0.1 m ahead, 0.05 m below body centre
+
+output:
+  parent: world
+  child: camera
+  rotation:
+    type: quaternion
+    order: xyzw                         # ROS / JPL layout: [x, y, z, w]
+    convention: passive
+  translation:
+    frame: parent

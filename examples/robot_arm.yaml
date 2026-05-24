@@ -1,0 +1,98 @@
+# robot_arm.yaml
+#
+# A three-degree-of-freedom robot arm bolted to the floor.
+#
+#   world → base → link1 → link2 → end_effector
+#
+# Each joint deliberately uses a different rotation representation to
+# demonstrate that they are all interchangeable.
+#
+# Showcases:
+#   - DCM (identity) for a fixed base transform
+#   - angle_axis for joint 1 (vertical rotation, Z-axis)
+#   - ZYX Euler in degrees for joint 2 (pitch, Y-axis)
+#   - Passive quaternion wxyz for joint 3 (~20° about Z)
+#   - Output as ZYX Euler in degrees with child-frame translation
+
+transforms:
+  - transform:
+      name: base
+      parent: world
+      rotation:
+        type: dcm
+        convention: passive
+        matrix:
+          - [1.0, 0.0, 0.0]
+          - [0.0, 1.0, 0.0]
+          - [0.0, 0.0, 1.0]
+      translation:
+        frame: parent
+        direction: parent_to_child
+        vector: [0.0, 0.0, 0.5]         # base plate is 0.5 m off the floor
+
+  - transform:
+      name: link1
+      parent: base
+      rotation:
+        type: angle_axis
+        axis: [0.0, 0.0, 1.0]           # joint 1: swivel about vertical axis
+        angle: 45.0
+        unit: degrees
+        convention: passive
+      translation:
+        frame: parent
+        direction: parent_to_child
+        vector: [0.0, 0.0, 0.3]         # 0.3 m vertical link
+
+  - transform:
+      name: link2
+      parent: link1
+      rotation:
+        type: euler
+        order: ZYX
+        frame: intrinsic
+        unit: degrees
+        convention: passive
+        angles: [0.0, -30.0, 0.0]       # joint 2: pitch 30° downward
+      translation:
+        frame: parent
+        direction: parent_to_child
+        vector: [0.4, 0.0, 0.0]         # 0.4 m horizontal link
+
+  - transform:
+      name: end_effector
+      parent: link2
+      rotation:
+        type: quaternion
+        order: wxyz
+        convention: passive
+        components: [0.984807753, 0.0, 0.0, 0.173648178]  # 20° about Z: [cos10°, 0, 0, sin10°]
+      translation:
+        frame: parent
+        direction: parent_to_child
+        vector: [0.3, 0.0, 0.0]         # 0.3 m final link
+
+outputs:
+  - output:
+      parent: world
+      child: link2                    # intermediate joint — useful for debugging
+      rotation:
+        type: euler
+        order: ZYX
+        frame: intrinsic
+        unit: degrees
+        convention: passive
+      translation:
+        frame: parent
+
+  - output:
+      parent: world
+      child: end_effector
+      rotation:
+        type: euler
+        order: ZYX
+        frame: intrinsic
+        unit: degrees
+        convention: passive
+      translation:
+        frame: parent
